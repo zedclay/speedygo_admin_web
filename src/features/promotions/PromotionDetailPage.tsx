@@ -68,6 +68,7 @@ export function PromotionDetailPage() {
   if (q.isError || !q.data) return <ErrorState onRetry={() => void q.refetch()} />
   const p = q.data
   const life = promoLifecycle(p)
+  const labelDirty = label.trim() !== (p.customerLabel ?? '').trim()
 
   return (
     <RequirePermission allOf={PERMS.PROMOTIONS_READ}>
@@ -165,7 +166,10 @@ export function PromotionDetailPage() {
             />
           </label>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <Button disabled={run.isPending} onClick={() => run.mutate('presentation')}>
+            <Button
+              disabled={run.isPending || !labelDirty}
+              onClick={() => run.mutate('presentation')}
+            >
               {t('updateCustomerLabel')}
             </Button>
             <Button disabled={run.isPending} onClick={() => run.mutate('publish')}>

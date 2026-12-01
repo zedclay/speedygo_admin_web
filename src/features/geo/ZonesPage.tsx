@@ -25,6 +25,7 @@ import { formatDzdFromMinor } from '../../lib/money'
 import {
   ISOLATED_EVIDENCE_POLYGON,
   dzdMajorsToMinor,
+  geometryForZoneEditor,
   speedyGoShareMinor,
   timeBandLabelKey,
 } from './deliveryPricingUi'
@@ -58,6 +59,7 @@ export function ZonesPage() {
   const [ok, setOk] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<ConfirmToggle>(null)
   const [showCreateZone, setShowCreateZone] = useState(false)
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null)
   const [showCreateRule, setShowCreateRule] = useState(false)
   const limit = 20
 
@@ -129,25 +131,51 @@ export function ZonesPage() {
     enabled: tab === 'wilaya',
   })
 
+  function parseZoneGeometry(): object {
+    try {
+      return JSON.parse(zoneGeometryJson) as object
+    } catch {
+      throw new ApiError(400, t('zoneGeometryInvalid'), 'VALIDATION')
+    }
+  }
+
+  function resetZoneForm() {
+    setShowCreateZone(false)
+    setEditingZoneId(null)
+    setZoneName('')
+    setZoneGeometryJson(JSON.stringify(ISOLATED_EVIDENCE_POLYGON, null, 2))
+  }
+
   const createZone = useMutation({
-    mutationFn: async () => {
-      let geometry: object
-      try {
-        geometry = JSON.parse(zoneGeometryJson) as object
-      } catch {
-        throw new ApiError(400, t('zoneGeometryInvalid'), 'VALIDATION')
-      }
-      return adminApi.createDeliveryZone({
+    mutationFn: async () =>
+      adminApi.createDeliveryZone({
         name: zoneName.trim(),
-        geometry,
+        geometry: parseZoneGeometry(),
+      }),
+    onSuccess: async () => {
+      setOk(t('success'))
+      setErr(null)
+      resetZoneForm()
+      await qc.invalidateQueries({ queryKey: ['zones'] })
+    },
+    onError: (e) => {
+      setOk(null)
+      setErr(e instanceof ApiError ? e.message : t('error'))
+    },
+  })
+
+  const updateZone = useMutation({
+    mutationFn: async () => {
+      if (!editingZoneId) throw new ApiError(400, t('error'), 'VALIDATION')
+      return adminApi.updateDeliveryZone(editingZoneId, {
+        name: zoneName.trim(),
+        geometry: parseZoneGeometry(),
       })
     },
     onSuccess: async () => {
       setOk(t('success'))
       setErr(null)
-      setShowCreateZone(false)
-      setZoneName('')
-      setZoneGeometryJson(JSON.stringify(ISOLATED_EVIDENCE_POLYGON, null, 2))
+      resetZoneForm()
       await qc.invalidateQueries({ queryKey: ['zones'] })
     },
     onError: (e) => {
@@ -244,8 +272,24 @@ export function ZonesPage() {
 
   function onCreateZone(e: FormEvent) {
     e.preventDefault()
-    if (!zoneName.trim() || createZone.isPending) return
+    if (!zoneName.trim() || createZone.isPending || updateZone.isPending) return
+    if (editingZoneId) {
+      updateZone.mutate()
+      return
+    }
     createZone.mutate()
+  }
+
+  function openEditZone(z: DeliveryZone) {
+    setShowCreateRule(false)
+    setShowCreateZone(true)
+    setEditingZoneId(z.id)
+    setZoneName(z.name)
+    setZoneGeometryJson(
+      JSON.stringify(geometryForZoneEditor(z.geometry), null, 2),
+    )
+    setErr(null)
+    setOk(null)
   }
 
   function onCreateRule(e: FormEvent) {
@@ -371,8 +415,17 @@ export function ZonesPage() {
               <Button
                 size="sm"
                 onClick={() => {
-                  setShowCreateZone((v) => !v)
-                  setShowCreateRule(false)
+                  if (showCreateZone) {
+                    resetZoneForm()
+                  } else {
+                    setEditingZoneId(null)
+                    setZoneName('')
+                    setZoneGeometryJson(
+                      JSON.stringify(ISOLATED_EVIDENCE_POLYGON, null, 2),
+                    )
+                    setShowCreateZone(true)
+                    setShowCreateRule(false)
+                  }
                 }}
               >
                 <Icon name="add" /> {t('zoneCreate')}
@@ -382,8 +435,12 @@ export function ZonesPage() {
 
           {showCreateZone && canManageZones ? (
             <form className="card card-body stack" onSubmit={onCreateZone}>
-              <h3 style={{ margin: 0 }}>{t('zoneCreate')}</h3>
-              <p className="muted text-metadata">{t('zoneCreateHint')}</p>
+              <h3 style={{ margin: 0 }}>
+                {editingZoneId ? t('zoneEdit') : t('zoneCreate')}
+              </h3>
+              <p className="muted text-metadata">
+                {editingZoneId ? t('zoneEditHint') : t('zoneCreateHint')}
+              </p>
               <label className="field">
                 <span>{t('label')} *</span>
                 <input
@@ -405,15 +462,20 @@ export function ZonesPage() {
                 <span className="muted text-metadata">{t('zoneGeometryHint')}</span>
               </label>
               <div className="row" style={{ gap: 8 }}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setShowCreateZone(false)}
-                >
+                <Button type="button" variant="secondary" onClick={resetZoneForm}>
                   {t('cancel')}
                 </Button>
-                <Button type="submit" disabled={createZone.isPending || !zoneName.trim()}>
-                  {createZone.isPending ? t('loading') : t('save')}
+                <Button
+                  type="submit"
+                  disabled={
+                    createZone.isPending ||
+                    updateZone.isPending ||
+                    !zoneName.trim()
+                  }
+                >
+                  {createZone.isPending || updateZone.isPending
+                    ? t('loading')
+                    : t('save')}
                 </Button>
               </div>
             </form>
@@ -454,21 +516,31 @@ export function ZonesPage() {
                           </td>
                           <td className="col-actions">
                             {canManageZones ? (
-                              <Button
-                                size="sm"
-                                variant={z.active ? 'danger' : 'primary'}
-                                disabled={toggle.isPending}
-                                onClick={() =>
-                                  setConfirm({
-                                    kind: 'zone',
-                                    id: z.id,
-                                    name: z.name,
-                                    currentlyActive: z.active,
-                                  })
-                                }
-                              >
-                                {z.active ? t('deactivate') : t('activate')}
-                              </Button>
+                              <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  disabled={toggle.isPending}
+                                  onClick={() => openEditZone(z)}
+                                >
+                                  {t('edit')}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant={z.active ? 'danger' : 'primary'}
+                                  disabled={toggle.isPending}
+                                  onClick={() =>
+                                    setConfirm({
+                                      kind: 'zone',
+                                      id: z.id,
+                                      name: z.name,
+                                      currentlyActive: z.active,
+                                    })
+                                  }
+                                >
+                                  {z.active ? t('deactivate') : t('activate')}
+                                </Button>
+                              </div>
                             ) : null}
                           </td>
                         </tr>

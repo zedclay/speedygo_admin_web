@@ -53,3 +53,21 @@ export const ISOLATED_EVIDENCE_POLYGON = {
     ],
   ],
 }
+
+/**
+ * API responses store geometry as MultiPolygon. Create/update DTO accepts Polygon only.
+ * Unwrap a single-member MultiPolygon for the edit textarea; leave other shapes unchanged.
+ */
+export function geometryForZoneEditor(raw: unknown): object {
+  if (!raw || typeof raw !== 'object') return ISOLATED_EVIDENCE_POLYGON
+  const g = raw as { type?: string; coordinates?: unknown }
+  if (g.type === 'Polygon') return g as object
+  if (
+    g.type === 'MultiPolygon' &&
+    Array.isArray(g.coordinates) &&
+    g.coordinates.length === 1
+  ) {
+    return { type: 'Polygon', coordinates: g.coordinates[0] }
+  }
+  return g as object
+}
