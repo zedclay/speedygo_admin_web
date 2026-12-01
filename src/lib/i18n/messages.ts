@@ -801,6 +801,9 @@ export const messages = {
     zoneCreate: 'Nouvelle zone',
     zoneCreateHint:
       'La zone est créée inactive. Utilisez un polygone isolé pour les essais — ne pas chevaucher les zones opérationnelles actives.',
+    zoneEdit: 'Modifier la zone',
+    zoneEditHint:
+      'Met à jour le nom et/ou la géométrie via PUT. La règle tarifaire reste immuable — créez une nouvelle règle puis activez-la.',
     zoneGeometryLabel: 'Géométrie GeoJSON (Polygon)',
     zoneGeometryHint: 'Coordonnées [longitude, latitude], anneau fermé, sans trous.',
     zoneGeometryInvalid: 'Géométrie JSON invalide',
@@ -2143,6 +2146,9 @@ export const messages = {
     zoneCreate: 'منطقة جديدة',
     zoneCreateHint:
       'تُنشأ المنطقة غير نشطة. استخدم مضلعًا معزولًا للتجارب — لا تتداخل مع المناطق التشغيلية النشطة.',
+    zoneEdit: 'تعديل المنطقة',
+    zoneEditHint:
+      'يحدّث الاسم و/أو الهندسة عبر PUT. قاعدة التسعير غير قابلة للتعديل — أنشئ قاعدة جديدة ثم فعّلها.',
     zoneGeometryLabel: 'هندسة GeoJSON (Polygon)',
     zoneGeometryHint: 'إحداثيات [خط الطول، خط العرض]، حلقة مغلقة بلا ثقوب.',
     zoneGeometryInvalid: 'هندسة JSON غير صالحة',

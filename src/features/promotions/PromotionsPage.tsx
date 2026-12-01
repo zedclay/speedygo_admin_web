@@ -19,10 +19,7 @@ import { useSetShellTitle } from '../../components/layout/ShellChromeContext'
 import { PERMS, hasPermission } from '../../lib/permissions'
 import { useSessionStore } from '../../lib/auth/sessionStore'
 import { useI18n } from '../../lib/i18n/I18nProvider'
-import {
-  formatCentimesAsDzdV2,
-  parseDzdInputToMinorInt,
-} from '../../lib/money'
+import { parseDzdInputToMinorInt } from '../../lib/money'
 import {
   PROMO_TYPES,
   type PromoType,
@@ -96,11 +93,14 @@ export function PromotionsPage() {
       if (isRatePromo(type)) {
         payload.value = Number(value)
       } else {
+        // Backend CreateAdminPromotionDto accepts integer `value` only
+        // (minor units for FIXED / basis points for RATE). Do not send
+        // valueAmount — forbidNonWhitelisted rejects it.
         const cents = parseDzdInputToMinorInt(value)
         if (cents == null || cents <= 0) {
           throw new ApiError(400, t('error'), 'VALIDATION')
         }
-        payload.valueAmount = formatCentimesAsDzdV2(cents)
+        payload.value = cents
       }
       return adminApi.createPromotion(payload)
     },
