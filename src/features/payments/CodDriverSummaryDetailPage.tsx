@@ -54,10 +54,7 @@ export function CodDriverSummaryDetailPage() {
       if (cents === null) {
         throw new ApiError(400, 'Invalid DZD amount', 'MONEY_INVALID')
       }
-      return adminApi.confirmCodRemittance(
-        selected!.id,
-        formatCentimesAsDzdV2(cents),
-      )
+      return adminApi.confirmCodRemittance(selected!.id, cents)
     },
     onSuccess: async () => {
       setSelected(null)

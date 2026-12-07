@@ -8,6 +8,7 @@ import {
   ErrorState,
   LoadingState,
 } from '../../components/ui/StateBoxes'
+import { UnavailablePanel } from '../../components/ui/UnavailablePanel'
 import { adminApi } from '../../lib/api/adminApi'
 import { ApiError } from '../../lib/api/types'
 import { useSessionStore } from '../../lib/auth/sessionStore'
@@ -144,7 +145,14 @@ export function NotificationsPage() {
 
       {listQ.isLoading ? <LoadingState /> : null}
       {listQ.isError ? (
-        <ErrorState onRetry={() => void listQ.refetch()} />
+        listQ.error instanceof ApiError && listQ.error.status === 404 ? (
+          <UnavailablePanel
+            title={t('notifInboxTitle')}
+            detail={t('notificationsUnavailableHint')}
+          />
+        ) : (
+          <ErrorState onRetry={() => void listQ.refetch()} />
+        )
       ) : null}
 
       {data && !listQ.isError ? (

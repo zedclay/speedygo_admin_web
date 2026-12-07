@@ -290,7 +290,8 @@ export const adminApi = {
   getRefund: (id: string) => apiGet<RefundListItem>(`/admin/refunds/${id}`),
   createRefund: (body: {
     orderId: string
-    amount: string
+    /** Integer DZD minor units (centimes). Nest CreateAdminRefundDto.amountMinor. */
+    amountMinor: number
     reason: string
     method: string
     internalNote?: string
@@ -320,8 +321,8 @@ export const adminApi = {
     apiGet<Paginated<CodRemittanceListItem>>(`/admin/cod/remittances${qs(p)}`),
   getCodRemittance: (id: string) =>
     apiGet<CodRemittanceListItem>(`/admin/cod/remittances/${id}`),
-  confirmCodRemittance: (id: string, confirmedAmount: string) =>
-    apiPost(`/admin/cod/remittances/${id}/confirm`, { confirmedAmount }),
+  confirmCodRemittance: (id: string, confirmedAmountMinor: number) =>
+    apiPost(`/admin/cod/remittances/${id}/confirm`, { confirmedAmountMinor }),
 
   listSettlements: (p: {
     limit?: number

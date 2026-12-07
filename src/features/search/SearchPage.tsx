@@ -10,7 +10,9 @@ import {
   ErrorState,
   LoadingState,
 } from '../../components/ui/StateBoxes'
+import { UnavailablePanel } from '../../components/ui/UnavailablePanel'
 import { adminApi } from '../../lib/api/adminApi'
+import { ApiError } from '../../lib/api/types'
 import type {
   AdminSearchEntityType,
   AdminSearchGroup,
@@ -173,7 +175,14 @@ export function SearchPage() {
 
       {searchQ.isLoading ? <LoadingState /> : null}
       {searchQ.isError ? (
-        <ErrorState onRetry={() => void searchQ.refetch()} />
+        searchQ.error instanceof ApiError && searchQ.error.status === 404 ? (
+          <UnavailablePanel
+            title={t('searchGlobalTitle')}
+            detail={t('searchUnavailableHint')}
+          />
+        ) : (
+          <ErrorState onRetry={() => void searchQ.refetch()} />
+        )
       ) : null}
 
       {data && !searchQ.isError && !searchQ.isLoading ? (
