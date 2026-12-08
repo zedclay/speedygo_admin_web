@@ -352,10 +352,8 @@ export const adminApi = {
     customerDiscoverable?: boolean
     customerLabel?: string | null
   }) => apiPost<PromotionListItem>('/admin/promotions', body),
-  updatePromotionValue: (
-    id: string,
-    body: { value?: number; valueAmount?: string },
-  ) => apiPost<PromotionListItem>(`/admin/promotions/${id}/value`, body),
+  // Intentionally no POST /admin/promotions/:id/value — PROMOTIONS_FOUNDATION
+  // treats type/value/window as immutable after create; change economics via a new row.
   activatePromotion: (id: string) =>
     apiPost(`/admin/promotions/${id}/activate`, {}),
   deactivatePromotion: (id: string) =>
