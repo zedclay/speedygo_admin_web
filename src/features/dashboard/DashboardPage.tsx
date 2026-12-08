@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { adminApi } from '../../lib/api/adminApi'
 import { formatDzdFromMinor } from '../../lib/money'
+import { formatPublicReference } from '../../lib/formatPublicReference'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
@@ -81,7 +82,7 @@ function OrderRefCell({
         title={publicReference}
         dir="ltr"
       >
-        {publicReference}
+        {formatPublicReference(publicReference)}
       </Link>
       <button
         type="button"

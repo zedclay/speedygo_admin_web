@@ -9,6 +9,8 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/StateB
 import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
+import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderStatusLabelKey } from './orderStatusUi'
 
 export function OperationsPage() {
   const { t } = useI18n()
@@ -46,18 +48,24 @@ export function OperationsPage() {
               </tr>
             </thead>
             <tbody>
-              {active.data.items.map((o) => (
+              {active.data.items.map((o) => {
+                const statusKey = orderStatusLabelKey(o.status)
+                return (
                 <tr key={o.id}>
-                  <td className="mono">{o.publicReference}</td>
+                  <td className="mono" title={o.publicReference} dir="ltr">
+                    {formatPublicReference(o.publicReference)}
+                  </td>
                   <td>
-                    <Badge tone={statusTone(o.status)}>{o.status}</Badge>
+                    <Badge tone={statusTone(o.status)}>
+                      {statusKey ? t(statusKey) : o.status}
+                    </Badge>
                   </td>
                   <td>{o.fulfillmentStatus}</td>
                   <td>
                     <Link to={`/orders/${o.id}`}>{t('details')}</Link>
                   </td>
                 </tr>
-              ))}
+              )})}
             </tbody>
           </table>
         </div>

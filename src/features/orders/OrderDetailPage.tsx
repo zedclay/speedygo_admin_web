@@ -33,6 +33,8 @@ import {
   timelineEventSubtitle,
 } from './orderTimelineUi'
 import { PartyAvatar } from './PartyAvatar'
+import { orderStatusLabelKey } from './orderStatusUi'
+import { formatPublicReference } from '../../lib/formatPublicReference'
 
 function paymentLabel(method: string | undefined, codLabel: string): string {
   if (!method) return '—'
@@ -626,9 +628,8 @@ export function OrderDetailPage() {
   }
 
   const fullRef = o.publicReference
-  const displayRef = fullRef.replace(/^sgo_/i, '#').startsWith('#')
-    ? fullRef.replace(/^sgo_/i, '#')
-    : `#${fullRef}`
+  const displayRef = formatPublicReference(fullRef)
+  const statusKey = orderStatusLabelKey(o.status)
   const showContextAside = tab === 'overview' || tab === 'items'
   const showPrimaryTabs = tab !== 'refund'
 
@@ -652,7 +653,9 @@ export function OrderDetailPage() {
                   {displayRef}
                 </span>
               </h1>
-              <Badge tone={statusTone(o.status)}>{o.status}</Badge>
+              <Badge tone={statusTone(o.status)}>
+                {statusKey ? t(statusKey) : o.status}
+              </Badge>
             </div>
             <p className="order-ref-full" title={fullRef}>
               {fullRef}

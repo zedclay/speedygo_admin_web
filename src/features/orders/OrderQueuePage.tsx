@@ -9,7 +9,9 @@ import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import type { MessageKey } from '../../lib/i18n/messages'
+import { formatPublicReference } from '../../lib/formatPublicReference'
 import { relativeAgeLabel } from '../dashboard/dashboardModel'
+import { orderStatusLabelKey } from './orderStatusUi'
 
 export type OrderQueueKind = 'delayed' | 'unassigned' | 'failure'
 
@@ -123,11 +125,17 @@ export function OrderQueuePage({ kind }: { kind: OrderQueueKind }) {
                 </tr>
               </thead>
               <tbody>
-                {q.data.items.map((o) => (
+                {q.data.items.map((o) => {
+                  const statusKey = orderStatusLabelKey(o.status)
+                  return (
                   <tr key={o.id}>
-                    <td className="mono">{o.publicReference}</td>
+                    <td className="mono" title={o.publicReference} dir="ltr">
+                      {formatPublicReference(o.publicReference)}
+                    </td>
                     <td>
-                      <Badge tone={statusTone(o.status)}>{o.status}</Badge>
+                      <Badge tone={statusTone(o.status)}>
+                        {statusKey ? t(statusKey) : o.status}
+                      </Badge>
                     </td>
                     <td className="mono muted" title={o.customerId}>
                       {o.customerId.slice(0, 8)}…
@@ -150,7 +158,7 @@ export function OrderQueuePage({ kind }: { kind: OrderQueueKind }) {
                       </div>
                     </td>
                   </tr>
-                ))}
+                )})}
               </tbody>
             </table>
           </div>
