@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { adminApi } from '../../lib/api/adminApi'
 import { formatDzdFromMinor } from '../../lib/money'
+import { formatPublicReference } from '../../lib/formatPublicReference'
 import { Badge, statusTone } from '../../components/ui/Badge'
 import { Icon } from '../../components/ui/Icon'
 import { Pagination } from '../../components/ui/Pagination'
@@ -184,7 +185,9 @@ export function ScopedOrdersPanel({
                   return (
                     <tr key={o.id} className="row-actions-hover">
                       <td className="col-ref mono">
-                        <Link to={`/orders/${o.id}`}>{o.publicReference}</Link>
+                        <Link to={`/orders/${o.id}`} title={o.publicReference} dir="ltr">
+                          {formatPublicReference(o.publicReference)}
+                        </Link>
                       </td>
                       <td className="col-party" title={partyTitle}>
                         <span className="party-cell">

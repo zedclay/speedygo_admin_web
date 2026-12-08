@@ -31,8 +31,13 @@ export function TopBar({
     queryFn: () => adminApi.adminNotificationsUnreadCount(),
     enabled: Boolean(me?.accountId),
     refetchInterval: 60_000,
+    // Inbox contract not mounted on current Backend — avoid 404 retry noise.
+    retry: (count, err) =>
+      !(err instanceof Error && 'status' in err && (err as { status?: number }).status === 404) &&
+      count < 2,
   })
-  const unread = unreadQ.data?.unreadCount ?? 0
+  const unread =
+    unreadQ.isError ? 0 : (unreadQ.data?.unreadCount ?? 0)
 
   function onSearch(e: FormEvent) {
     e.preventDefault()

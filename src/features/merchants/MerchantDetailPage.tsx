@@ -241,7 +241,15 @@ export function MerchantDetailPage() {
                 </div>
                 {branchesQ.isLoading ? <LoadingState /> : null}
                 {branchesQ.isError ? (
-                  <ErrorState onRetry={() => void branchesQ.refetch()} />
+                  branchesQ.error instanceof ApiError &&
+                  branchesQ.error.status === 404 ? (
+                    <UnavailablePanel
+                      title={t('tabStore')}
+                      detail={t('unavailableHint')}
+                    />
+                  ) : (
+                    <ErrorState onRetry={() => void branchesQ.refetch()} />
+                  )
                 ) : null}
                 {branchesQ.data && branchesQ.data.items.length === 0 ? (
                   <p className="muted">—</p>

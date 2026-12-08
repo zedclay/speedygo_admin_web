@@ -3,11 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { adminApi } from '../../lib/api/adminApi'
 import { ApiError } from '../../lib/api/types'
-import {
-  formatCentimesAsDzdV2,
-  formatDzdFromMinor,
-  parseDzdInputToMinorInt,
-} from '../../lib/money'
+import { formatDzdFromMinor, parseDzdInputToMinorInt } from '../../lib/money'
 import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
 import { Badge } from '../../components/ui/Badge'
@@ -76,7 +72,7 @@ export function RefundsPage() {
       }
       return adminApi.createRefund({
         orderId: orderId.trim(),
-        amount: formatCentimesAsDzdV2(cents),
+        amountMinor: cents,
         reason: reason.trim(),
         method,
         internalNote: note.trim() || undefined,

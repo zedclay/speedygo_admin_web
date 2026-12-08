@@ -290,7 +290,8 @@ export const adminApi = {
   getRefund: (id: string) => apiGet<RefundListItem>(`/admin/refunds/${id}`),
   createRefund: (body: {
     orderId: string
-    amount: string
+    /** Integer DZD minor units (centimes). Nest CreateAdminRefundDto.amountMinor. */
+    amountMinor: number
     reason: string
     method: string
     internalNote?: string
@@ -320,8 +321,8 @@ export const adminApi = {
     apiGet<Paginated<CodRemittanceListItem>>(`/admin/cod/remittances${qs(p)}`),
   getCodRemittance: (id: string) =>
     apiGet<CodRemittanceListItem>(`/admin/cod/remittances/${id}`),
-  confirmCodRemittance: (id: string, confirmedAmount: string) =>
-    apiPost(`/admin/cod/remittances/${id}/confirm`, { confirmedAmount }),
+  confirmCodRemittance: (id: string, confirmedAmountMinor: number) =>
+    apiPost(`/admin/cod/remittances/${id}/confirm`, { confirmedAmountMinor }),
 
   listSettlements: (p: {
     limit?: number
@@ -351,10 +352,8 @@ export const adminApi = {
     customerDiscoverable?: boolean
     customerLabel?: string | null
   }) => apiPost<PromotionListItem>('/admin/promotions', body),
-  updatePromotionValue: (
-    id: string,
-    body: { value?: number; valueAmount?: string },
-  ) => apiPost<PromotionListItem>(`/admin/promotions/${id}/value`, body),
+  // Intentionally no POST /admin/promotions/:id/value — PROMOTIONS_FOUNDATION
+  // treats type/value/window as immutable after create; change economics via a new row.
   activatePromotion: (id: string) =>
     apiPost(`/admin/promotions/${id}/activate`, {}),
   deactivatePromotion: (id: string) =>

@@ -12,7 +12,9 @@ import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import { formatDzdFromMinor } from '../../lib/money'
+import { formatPublicReference } from '../../lib/formatPublicReference'
 import { relativeAgeLabel } from '../dashboard/dashboardModel'
+import { orderStatusLabelKey } from './orderStatusUi'
 
 const ORDER_STATUSES = [
   'CREATED',
@@ -97,11 +99,14 @@ export function OrdersListPage() {
             }}
           >
             <option value="">{t('allStatuses')}</option>
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
+            {ORDER_STATUSES.map((s) => {
+              const labelKey = orderStatusLabelKey(s)
+              return (
+                <option key={s} value={s}>
+                  {labelKey ? t(labelKey) : s}
+                </option>
+              )
+            })}
           </select>
         </label>
         <label>
@@ -141,11 +146,17 @@ export function OrdersListPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((o) => (
+                {filtered.map((o) => {
+                  const statusKey = orderStatusLabelKey(o.status)
+                  return (
                   <tr key={o.id} className="row-actions-hover">
-                    <td className="mono">{o.publicReference}</td>
+                    <td className="mono" title={o.publicReference} dir="ltr">
+                      {formatPublicReference(o.publicReference)}
+                    </td>
                     <td>
-                      <Badge tone={statusTone(o.status)}>{o.status}</Badge>
+                      <Badge tone={statusTone(o.status)}>
+                        {statusKey ? t(statusKey) : o.status}
+                      </Badge>
                     </td>
                     <td title={o.customerId}>
                       {o.customerFullName ?? (
@@ -175,7 +186,7 @@ export function OrdersListPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                )})}
               </tbody>
             </table>
           </div>
