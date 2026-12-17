@@ -104,6 +104,27 @@ export const authApi = {
       false,
     )
   },
+  loginAdminPassword(input: {
+    email: string
+    password: string
+    platform?: 'web' | 'ios' | 'android'
+    appVersion?: string
+    deviceId?: string
+    deviceName?: string
+  }) {
+    return apiPost<AuthTokens>(
+      '/auth/admin/password/login',
+      {
+        email: input.email,
+        password: input.password,
+        platform: input.platform ?? 'web',
+        appVersion: input.appVersion ?? 'admin-web-1.0.0',
+        deviceId: input.deviceId,
+        deviceName: input.deviceName ?? 'SpeedyGo Admin Web',
+      },
+      false,
+    )
+  },
   logout() {
     return apiPost<void>('/auth/logout', {})
   },

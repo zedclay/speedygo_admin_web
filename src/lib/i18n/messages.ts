@@ -5,7 +5,7 @@ export const messages = {
     appName: 'SpeedyGo Admin',
     loginTitle: 'Connexion administrateur',
     loginSubtitle:
-      'Recevez un code OTP sur votre téléphone ou votre e-mail. La connexion par mot de passe n’est pas disponible.',
+      'Connectez-vous par SMS (OTP) ou par e-mail et mot de passe administrateur.',
     identifier: 'E-mail ou téléphone',
     loginChannelChooser: 'Mode de connexion',
     loginChannelPhone: 'Téléphone',
@@ -13,6 +13,8 @@ export const messages = {
     loginPhonePlaceholder: '550123456',
     loginPhonePrefixHint: 'Indicatif Algérie +213. Saisissez 9 chiffres sans le 0 initial.',
     loginEmailPlaceholder: 'admin@example.com',
+    loginPassword: 'Mot de passe',
+    loginPasswordPlaceholder: 'Mot de passe administrateur',
     loginEmailUnavailableHint:
       'La livraison OTP par e-mail n’est pas encore disponible sur cet environnement. Utilisez le téléphone.',
     loginOtpSentPhone: 'Code envoyé par SMS. Saisissez-le ci-dessous.',
@@ -1369,7 +1371,7 @@ export const messages = {
     appName: 'SpeedyGo Admin',
     loginTitle: 'تسجيل دخول المسؤول',
     loginSubtitle:
-      'استلم رمز OTP على هاتفك أو بريدك. تسجيل الدخول بكلمة المرور غير متاح.',
+      'سجّل الدخول عبر SMS (OTP) أو عبر البريد الإلكتروني وكلمة مرور المسؤول.',
     identifier: 'البريد أو الهاتف',
     loginChannelChooser: 'طريقة تسجيل الدخول',
     loginChannelPhone: 'الهاتف',
@@ -1377,6 +1379,8 @@ export const messages = {
     loginPhonePlaceholder: '550123456',
     loginPhonePrefixHint: 'رمز الجزائر +213. أدخل 9 أرقام دون الصفر الأول.',
     loginEmailPlaceholder: 'admin@example.com',
+    loginPassword: 'كلمة المرور',
+    loginPasswordPlaceholder: 'كلمة مرور المسؤول',
     loginEmailUnavailableHint:
       'تسليم OTP عبر البريد غير متاح بعد في هذه البيئة. استخدم الهاتف.',
     loginOtpSentPhone: 'تم إرسال الرمز عبر SMS. أدخله أدناه.',

@@ -13,12 +13,6 @@ import { Button } from '../../components/ui/Button'
 
 type LoginChannel = 'PHONE' | 'EMAIL'
 
-/**
- * Hosted Admin OTP transport is SMS (SMSSAK) only today.
- * Keep EMAIL selectable in the UI once delivery is verified on the host.
- */
-const EMAIL_OTP_ENABLED = false
-
 function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase()
 }
@@ -39,6 +33,7 @@ export function LoginPage() {
   const [channel, setChannel] = useState<LoginChannel>('PHONE')
   const [phoneLocal, setPhoneLocal] = useState('')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -47,14 +42,28 @@ export function LoginPage() {
 
   if (tokens) return <Navigate to="/" replace />
 
-  const identifierReady =
-    channel === 'PHONE'
-      ? isValidDzLocalNine(phoneLocal)
-      : EMAIL_OTP_ENABLED && isValidEmail(email)
+  const phoneReady = isValidDzLocalNine(phoneLocal)
+  const emailReady = isValidEmail(email) && password.length >= 8
 
-  function resolvedIdentifier(): string {
-    if (channel === 'PHONE') return dzLocalNineToE164(phoneLocal)
-    return normalizeEmail(email)
+  async function afterTokens(nextTokens: Awaited<ReturnType<typeof authApi.verifyOtp>>) {
+    setTokens(nextTokens)
+    try {
+      const me = await adminApi.me()
+      setMe(me)
+      if (me.preferredLocale === 'ar' || me.preferredLocale === 'fr') {
+        localStorage.setItem('speedygo.admin.locale', me.preferredLocale)
+      }
+      navigate('/', { replace: true })
+    } catch (err) {
+      clearSession()
+      const message =
+        err instanceof ApiError && err.status === 403
+          ? t('forbidden')
+          : err instanceof ApiError
+            ? err.message
+            : t('forbidden')
+      setError(message)
+    }
   }
 
   async function requestOtp() {
@@ -62,8 +71,8 @@ export function LoginPage() {
     setBusy(true)
     try {
       await authApi.requestOtp({
-        channel,
-        identifier: resolvedIdentifier(),
+        channel: 'PHONE',
+        identifier: dzLocalNineToE164(phoneLocal),
       })
       setOtpSent(true)
     } catch (err) {
@@ -75,47 +84,48 @@ export function LoginPage() {
 
   async function onRequestOtp(e: FormEvent) {
     e.preventDefault()
-    if (!identifierReady) return
+    if (!phoneReady) return
     await requestOtp()
   }
 
   async function onResend() {
-    if (!identifierReady || busy) return
+    if (!phoneReady || busy) return
     setCode('')
     await requestOtp()
   }
 
-  async function onVerify(e: FormEvent) {
+  async function onVerifyPhone(e: FormEvent) {
     e.preventDefault()
     setError(null)
     setBusy(true)
     try {
-      const id = resolvedIdentifier()
       const nextTokens = await authApi.verifyOtp({
-        channel,
-        identifier: id,
+        channel: 'PHONE',
+        identifier: dzLocalNineToE164(phoneLocal),
         code: code.trim(),
         deviceId,
       })
-      setTokens(nextTokens)
-      try {
-        const me = await adminApi.me()
-        setMe(me)
-        if (me.preferredLocale === 'ar' || me.preferredLocale === 'fr') {
-          // Locale applied on next shell load via ProtectedRoute sync.
-          localStorage.setItem('speedygo.admin.locale', me.preferredLocale)
-        }
-        navigate('/', { replace: true })
-      } catch (err) {
-        clearSession()
-        const message =
-          err instanceof ApiError && err.status === 403
-            ? t('forbidden')
-            : err instanceof ApiError
-              ? err.message
-              : t('forbidden')
-        setError(message)
-      }
+      await afterTokens(nextTokens)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onEmailPasswordLogin(e: FormEvent) {
+    e.preventDefault()
+    if (!emailReady) return
+    setError(null)
+    setBusy(true)
+    try {
+      const nextTokens = await authApi.loginAdminPassword({
+        email: normalizeEmail(email),
+        password,
+        deviceId,
+      })
+      setPassword('')
+      await afterTokens(nextTokens)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('error'))
     } finally {
@@ -124,11 +134,11 @@ export function LoginPage() {
   }
 
   function selectChannel(next: LoginChannel) {
-    if (next === 'EMAIL' && !EMAIL_OTP_ENABLED) return
     setChannel(next)
     setError(null)
     setOtpSent(false)
     setCode('')
+    setPassword('')
   }
 
   return (
@@ -158,42 +168,34 @@ export function LoginPage() {
         <p className="muted">{t('loginSubtitle')}</p>
         {error ? <div className="banner banner-error">{error}</div> : null}
 
-        {!otpSent ? (
-          <form className="stack" onSubmit={onRequestOtp}>
-            <div
-              className="login-channel-chooser"
-              role="tablist"
-              aria-label={t('loginChannelChooser')}
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={channel === 'PHONE'}
-                className={channel === 'PHONE' ? 'is-active' : undefined}
-                onClick={() => selectChannel('PHONE')}
-              >
-                {t('loginChannelPhone')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={channel === 'EMAIL'}
-                className={channel === 'EMAIL' ? 'is-active' : undefined}
-                disabled={!EMAIL_OTP_ENABLED}
-                title={
-                  EMAIL_OTP_ENABLED ? undefined : t('loginEmailUnavailableHint')
-                }
-                onClick={() => selectChannel('EMAIL')}
-              >
-                {t('loginChannelEmail')}
-              </button>
-            </div>
+        <div
+          className="login-channel-chooser"
+          role="tablist"
+          aria-label={t('loginChannelChooser')}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={channel === 'PHONE'}
+            className={channel === 'PHONE' ? 'is-active' : undefined}
+            onClick={() => selectChannel('PHONE')}
+          >
+            {t('loginChannelPhone')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={channel === 'EMAIL'}
+            className={channel === 'EMAIL' ? 'is-active' : undefined}
+            onClick={() => selectChannel('EMAIL')}
+          >
+            {t('loginChannelEmail')}
+          </button>
+        </div>
 
-            {!EMAIL_OTP_ENABLED ? (
-              <p className="muted login-email-gate">{t('loginEmailUnavailableHint')}</p>
-            ) : null}
-
-            {channel === 'PHONE' ? (
+        {channel === 'PHONE' ? (
+          !otpSent ? (
+            <form className="stack" onSubmit={onRequestOtp}>
               <div className="field">
                 <label htmlFor="phone-local">{t('loginChannelPhone')}</label>
                 <div className="login-phone-row">
@@ -226,73 +228,86 @@ export function LoginPage() {
                   {t('loginPhonePrefixHint')}
                 </span>
               </div>
-            ) : (
+
+              <Button type="submit" disabled={busy || !phoneReady}>
+                {t('sendOtp')}
+              </Button>
+            </form>
+          ) : (
+            <form className="stack" onSubmit={onVerifyPhone}>
+              <p className="muted">{t('loginOtpSentPhone')}</p>
               <div className="field">
-                <label htmlFor="email">{t('loginChannelEmail')}</label>
+                <label htmlFor="otp">{t('otpCode')}</label>
                 <input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder={t('loginEmailPlaceholder')}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="otp"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) =>
+                    setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                  }
                   required
-                  disabled={!EMAIL_OTP_ENABLED}
+                  minLength={6}
+                  maxLength={6}
                 />
               </div>
-            )}
-
-            <Button type="submit" disabled={busy || !identifierReady}>
-              {t('sendOtp')}
-            </Button>
-          </form>
+              <div className="row">
+                <Button type="submit" disabled={busy || code.length !== 6}>
+                  {t('verify')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void onResend()}
+                >
+                  {t('loginResendOtp')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setOtpSent(false)
+                    setCode('')
+                    setError(null)
+                  }}
+                >
+                  {t('back')}
+                </Button>
+              </div>
+            </form>
+          )
         ) : (
-          <form className="stack" onSubmit={onVerify}>
-            <p className="muted">
-              {channel === 'PHONE'
-                ? t('loginOtpSentPhone')
-                : t('loginOtpSentEmail')}
-            </p>
+          <form className="stack" onSubmit={onEmailPasswordLogin}>
             <div className="field">
-              <label htmlFor="otp">{t('otpCode')}</label>
+              <label htmlFor="email">{t('loginChannelEmail')}</label>
               <input
-                id="otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(e) =>
-                  setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                }
+                id="email"
+                type="email"
+                autoComplete="username"
+                placeholder={t('loginEmailPlaceholder')}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                minLength={6}
-                maxLength={6}
               />
             </div>
-            <div className="row">
-              <Button type="submit" disabled={busy || code.length !== 6}>
-                {t('verify')}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy}
-                onClick={() => void onResend()}
-              >
-                {t('loginResendOtp')}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy}
-                onClick={() => {
-                  setOtpSent(false)
-                  setCode('')
-                  setError(null)
-                }}
-              >
-                {t('back')}
-              </Button>
+            <div className="field">
+              <label htmlFor="password">{t('loginPassword')}</label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder={t('loginPasswordPlaceholder')}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+              />
             </div>
+            <Button type="submit" disabled={busy || !emailReady}>
+              {t('verify')}
+            </Button>
           </form>
         )}
       </div>
