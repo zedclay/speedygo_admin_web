@@ -2567,6 +2567,116 @@ table.data tbody tr:hover td {
   font-size: 0.9rem;
 }
 
+.login-locale-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sg-space-sm);
+  margin-bottom: var(--sg-space-md);
+}
+
+.login-locale-toggle {
+  display: inline-flex;
+  border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius);
+  overflow: hidden;
+}
+
+.login-locale-toggle button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--sg-on-surface-variant);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.login-locale-toggle button.is-active {
+  background: var(--sg-primary-container);
+  color: #fff;
+}
+
+.login-channel-chooser {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: var(--sg-space-sm);
+}
+
+.login-channel-chooser button {
+  min-height: 40px;
+  border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius);
+  background: var(--sg-surface-lowest);
+  color: var(--sg-on-surface);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-channel-chooser button.is-active {
+  border-color: var(--sg-primary-container);
+  box-shadow: 0 0 0 2px rgba(47, 89, 175, 0.2);
+  color: var(--sg-primary-container);
+}
+
+.login-channel-chooser button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.login-email-gate {
+  margin: 0 0 var(--sg-space-sm);
+  font-size: 0.8125rem;
+}
+
+.login-phone-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius);
+  background: var(--sg-surface-lowest);
+  overflow: hidden;
+}
+
+.login-phone-row:focus-within {
+  border-color: var(--sg-primary-container);
+  box-shadow: 0 0 0 2px rgba(47, 89, 175, 0.2);
+}
+
+.login-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-inline-end: 1px solid var(--sg-input-border);
+  color: var(--sg-on-surface);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.login-phone-flag {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.login-phone-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0;
+  background: transparent;
+}
+
+.login-card .field {
+  margin-bottom: 0;
+}
+
 .stack {
   display: flex;
   flex-direction: column;
