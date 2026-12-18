@@ -34,7 +34,7 @@ import {
 } from './orderTimelineUi'
 import { PartyAvatar } from './PartyAvatar'
 import { orderStatusLabelKey } from './orderStatusUi'
-import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderCopyReference, orderDisplayReference } from '../../lib/formatPublicReference'
 
 function paymentLabel(method: string | undefined, codLabel: string): string {
   if (!method) return '—'
@@ -416,6 +416,7 @@ export function OrderDetailPage() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionInfo, setActionInfo] = useState<string | null>(null)
   const [refundOffset, setRefundOffset] = useState(0)
+  const [refCopied, setRefCopied] = useState(false)
   const refundLimit = 20
 
   useEffect(() => {
@@ -627,8 +628,8 @@ export function OrderDetailPage() {
     customerPayable: t('customerPayable'),
   }
 
-  const fullRef = o.publicReference
-  const displayRef = formatPublicReference(fullRef)
+  const fullRef = orderCopyReference(o)
+  const displayRef = orderDisplayReference(o)
   const statusKey = orderStatusLabelKey(o.status)
   const showContextAside = tab === 'overview' || tab === 'items'
   const showPrimaryTabs = tab !== 'refund'
@@ -658,7 +659,26 @@ export function OrderDetailPage() {
               </Badge>
             </div>
             <p className="order-ref-full" title={fullRef}>
-              {fullRef}
+              <span className="muted">{t('orderReferenceLabel')} </span>
+              <span dir="ltr">{fullRef}</span>{' '}
+              <button
+                type="button"
+                className="dash-ref-copy-btn"
+                data-testid="order-reference-copy"
+                aria-label={t('copyReference')}
+                title={refCopied ? t('referenceCopied') : t('copyReference')}
+                onClick={() => {
+                  void navigator.clipboard
+                    .writeText(fullRef)
+                    .then(() => {
+                      setRefCopied(true)
+                      window.setTimeout(() => setRefCopied(false), 1500)
+                    })
+                    .catch(() => undefined)
+                }}
+              >
+                <Icon name={refCopied ? 'check' : 'content_copy'} />
+              </button>
             </p>
             <p className="order-detail-hero__when">
               <Icon name="calendar_today" />

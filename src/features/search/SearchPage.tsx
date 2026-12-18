@@ -68,7 +68,7 @@ function hitTitle(group: AdminSearchGroup, index: number): string {
     case 'drivers':
       return String(item.fullName ?? item.id)
     case 'orders':
-      return String(item.publicReference ?? item.id)
+      return String(item.orderReference ?? item.publicReference ?? item.id)
     case 'support':
       return String(item.publicReference ?? item.id)
   }
