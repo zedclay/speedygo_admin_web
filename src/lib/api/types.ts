@@ -370,6 +370,8 @@ export type CustomerAddressItem = {
 export type OrderListItem = {
   id: string
   publicReference: string
+  /** Short SG-000123 reference; absent on older backends. */
+  orderReference?: string | null
   customerId: string
   merchantBranchId: string
   status: string

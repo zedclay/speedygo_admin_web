@@ -12,7 +12,7 @@ import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import { formatDzdFromMinor } from '../../lib/money'
-import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderCopyReference, orderDisplayReference } from '../../lib/formatPublicReference'
 import { relativeAgeLabel } from '../dashboard/dashboardModel'
 import { orderStatusLabelKey } from './orderStatusUi'
 
@@ -44,6 +44,7 @@ export function OrdersListPage() {
     return items.filter(
       (o) =>
         o.publicReference.toLowerCase().includes(s) ||
+        (o.orderReference ?? '').toLowerCase().includes(s) ||
         o.id.toLowerCase().includes(s) ||
         o.customerId.toLowerCase().includes(s),
     )
@@ -134,7 +135,7 @@ export function OrdersListPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>{t('reference')}</th>
+                  <th>{t('orderReferenceLabel')}</th>
                   <th>{t('status')}</th>
                   <th>{t('customer')}</th>
                   <th>{t('merchant')}</th>
@@ -150,8 +151,8 @@ export function OrdersListPage() {
                   const statusKey = orderStatusLabelKey(o.status)
                   return (
                   <tr key={o.id} className="row-actions-hover">
-                    <td className="mono" title={o.publicReference} dir="ltr">
-                      {formatPublicReference(o.publicReference)}
+                    <td className="mono" title={orderCopyReference(o)} dir="ltr">
+                      {orderDisplayReference(o)}
                     </td>
                     <td>
                       <Badge tone={statusTone(o.status)}>

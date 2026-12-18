@@ -9,7 +9,7 @@ import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import type { MessageKey } from '../../lib/i18n/messages'
-import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderCopyReference, orderDisplayReference } from '../../lib/formatPublicReference'
 import { relativeAgeLabel } from '../dashboard/dashboardModel'
 import { orderStatusLabelKey } from './orderStatusUi'
 
@@ -129,8 +129,8 @@ export function OrderQueuePage({ kind }: { kind: OrderQueueKind }) {
                   const statusKey = orderStatusLabelKey(o.status)
                   return (
                   <tr key={o.id}>
-                    <td className="mono" title={o.publicReference} dir="ltr">
-                      {formatPublicReference(o.publicReference)}
+                    <td className="mono" title={orderCopyReference(o)} dir="ltr">
+                      {orderDisplayReference(o)}
                     </td>
                     <td>
                       <Badge tone={statusTone(o.status)}>

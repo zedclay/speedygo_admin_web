@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { adminApi } from '../../lib/api/adminApi'
 import { formatDzdFromMinor } from '../../lib/money'
-import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderCopyReference, orderDisplayReference } from '../../lib/formatPublicReference'
 import { useI18n } from '../../lib/i18n/I18nProvider'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
@@ -57,16 +57,19 @@ function PartyCell({
 function OrderRefCell({
   orderId,
   publicReference,
+  orderReference,
 }: {
   orderId: string
   publicReference: string
+  orderReference?: string | null
 }) {
+  const copyValue = orderCopyReference({ orderReference, publicReference })
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
 
   async function copyRef() {
     try {
-      await navigator.clipboard.writeText(publicReference)
+      await navigator.clipboard.writeText(copyValue)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     } catch {
@@ -79,10 +82,10 @@ function OrderRefCell({
       <Link
         className="dash-ref-link mono"
         to={`/orders/${orderId}`}
-        title={publicReference}
+        title={copyValue}
         dir="ltr"
       >
-        {formatPublicReference(publicReference)}
+        {orderDisplayReference({ orderReference, publicReference })}
       </Link>
       <button
         type="button"
@@ -499,6 +502,7 @@ export function DashboardPage() {
                           <OrderRefCell
                             orderId={o.id}
                             publicReference={o.publicReference}
+                            orderReference={o.orderReference}
                           />
                         </td>
                         <td className="dash-col-party">

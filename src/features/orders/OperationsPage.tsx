@@ -9,7 +9,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/StateB
 import { RequirePermission } from '../../components/ui/RequirePermission'
 import { PERMS } from '../../lib/permissions'
 import { useI18n } from '../../lib/i18n/I18nProvider'
-import { formatPublicReference } from '../../lib/formatPublicReference'
+import { orderCopyReference, orderDisplayReference } from '../../lib/formatPublicReference'
 import { orderStatusLabelKey } from './orderStatusUi'
 
 export function OperationsPage() {
@@ -41,7 +41,7 @@ export function OperationsPage() {
           <table className="data">
             <thead>
               <tr>
-                <th>{t('reference')}</th>
+                <th>{t('orderReferenceLabel')}</th>
                 <th>{t('status')}</th>
                 <th>{t('type')}</th>
                 <th>{t('actions')}</th>
@@ -52,8 +52,8 @@ export function OperationsPage() {
                 const statusKey = orderStatusLabelKey(o.status)
                 return (
                 <tr key={o.id}>
-                  <td className="mono" title={o.publicReference} dir="ltr">
-                    {formatPublicReference(o.publicReference)}
+                  <td className="mono" title={orderCopyReference(o)} dir="ltr">
+                    {orderDisplayReference(o)}
                   </td>
                   <td>
                     <Badge tone={statusTone(o.status)}>
